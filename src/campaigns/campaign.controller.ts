@@ -172,7 +172,6 @@ export class CampaignController {
             ageMax: Number(dto.ageMax),
             gender: dto.gender,
             adType: dto.adType,
-            placementKey: dto.placementKey,
         }, file);
 
         return {

@@ -1,5 +1,5 @@
 import { IsDateString, IsIn, IsNotEmpty, IsNumberString, IsOptional, IsString, IsUUID } from "class-validator";
-import { AD_TYPES, PLACEMENT_KEYS } from "src/ads/ad-formats";
+import { AD_TYPES } from "src/ads/ad-formats";
 
 const ASSET_TYPES = ['image', 'video'];
 const GENDERS = ['male', 'female', 'all'];
@@ -57,8 +57,4 @@ export class CreateFullCampaignDto {
     @IsNotEmpty()
     @IsIn(AD_TYPES)
     adType: string
-
-    @IsNotEmpty()
-    @IsIn(PLACEMENT_KEYS)
-    placementKey: string
 }

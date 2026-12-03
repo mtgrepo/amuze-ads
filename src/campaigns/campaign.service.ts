@@ -45,7 +45,6 @@ export interface CreateFullCampaignInput {
     ageMax: number;
     gender: string;
     adType: string;
-    placementKey: string;
 }
 
 @Injectable()
@@ -400,9 +399,9 @@ export class CampaignService {
     }
 
     async createFullCampaign(input: CreateFullCampaignInput, file: Express.Multer.File) {
-        // Before the upload: the combination must exist in the format catalogue (e.g. reward video is video-only).
-        if (!isAllowedFormat(input.adType, input.placementKey, input.assetType)) {
-            throw new BadRequestException(`${input.adType} ads can't use ${input.assetType} in ${input.placementKey}`);
+        // Before the upload: the ad type must take this kind of asset (e.g. reward video is video-only).
+        if (!isAllowedFormat(input.adType, input.assetType)) {
+            throw new BadRequestException(`${input.adType} ads can't use ${input.assetType}`);
         }
         // Validate and price the package before uploading, so a rejected ad leaves no orphan asset.
         const pkg = await this.packageService.findBuyable(input.packageId);
@@ -458,7 +457,6 @@ export class CampaignService {
                     adSetId: savedAdSet.id,
                     adCreativeId: savedCreative.id,
                     adType: input.adType,
-                    placementKey: input.placementKey,
                     status: 'draft',
                 });
                 const savedAd = await manager.save(ad);

@@ -14,9 +14,6 @@ export class Ad {
     @Column({ type: 'varchar', length: 50, name: 'ad_type' })
     adType: string
 
-    @Column({ type: 'varchar', length: 50, name: 'placement_key' })
-    placementKey: string
-
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
 

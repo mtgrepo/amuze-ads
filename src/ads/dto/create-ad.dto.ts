@@ -1,5 +1,5 @@
 import { IsIn, IsNotEmpty, IsString } from "class-validator";
-import { AD_TYPES, PLACEMENT_KEYS } from "../ad-formats";
+import { AD_TYPES } from "../ad-formats";
 
 
 export class CreateAdDto {
@@ -14,8 +14,4 @@ export class CreateAdDto {
     @IsNotEmpty()
     @IsIn(AD_TYPES)
     adType: string
-
-    @IsNotEmpty()
-    @IsIn(PLACEMENT_KEYS)
-    placementKey: string
 }

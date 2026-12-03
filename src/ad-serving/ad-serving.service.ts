@@ -8,9 +8,7 @@ import type { TrackEvent } from "./dto/track-event.dto";
 import { todayInBusinessTz } from "src/ad-packages/package-pricing";
 
 export interface ServingCriteria {
-  placement: string;
-  /** Omitted only by older app versions; then any type in the placement can come back. */
-  adType?: string;
+  adType: string;
   age?: number;
   gender?: string;
 }
@@ -18,7 +16,6 @@ export interface ServingCriteria {
 export interface ServableAdResult {
   adId: string;
   adType: string;
-  placementKey: string;
   creative: { assetType: string; asset: string; destinationLink: string };
 }
 
@@ -51,13 +48,10 @@ export class AdServingService {
       .innerJoin('adSet.campaign', 'campaign')
       .where('ad.status = :adStatus', { adStatus: 'active' })
       .andWhere('campaign.status = :campaignStatus', { campaignStatus: 'active' })
-      .andWhere('ad.placementKey = :placement', { placement: criteria.placement })
+      .andWhere('ad.adType = :adType', { adType: criteria.adType })
       // Paid ads go active straight away, but only run between their start and end dates.
       .andWhere('campaign.startDate <= :today AND campaign.endDate >= :today', { today: todayInBusinessTz() });
 
-    if (criteria.adType) {
-      qb = qb.andWhere('ad.adType = :adType', { adType: criteria.adType });
-    }
     if (criteria.age !== undefined) {
       qb = qb.andWhere('adSet.ageMin <= :age AND adSet.ageMax >= :age', { age: criteria.age });
     }
@@ -73,7 +67,6 @@ export class AdServingService {
     return {
       adId: candidate.id,
       adType: candidate.adType,
-      placementKey: candidate.placementKey,
       creative: {
         assetType: candidate.adCreative.assetType,
         asset: candidate.adCreative.asset,

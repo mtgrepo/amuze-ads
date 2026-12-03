@@ -130,18 +130,18 @@ export class DailyAdStatsController {
         };
     }
 
-    @Get('admin/placements')
-    async getPlacementBreakdown(
+    @Get('admin/ad-types')
+    async getAdTypeBreakdown(
         @CurrentUser() user: CurrentUserPayload,
         @Query('fromDate') fromDate?: string,
         @Query('toDate') toDate?: string,
         @Query('advertiserId') advertiserId?: string,
     ) {
         const scope = await this.advertiserService.resolveListScope(user, advertiserId);
-        const result = await this.dailyAdStatsService.getPlacementBreakdown(fromDate, toDate, scope);
+        const result = await this.dailyAdStatsService.getAdTypeBreakdown(fromDate, toDate, scope);
         return {
             data: result,
-            message: 'Placement breakdown retrieved successfully',
+            message: 'Ad type breakdown retrieved successfully',
         };
     }
 
