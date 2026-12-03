@@ -27,7 +27,6 @@ export class AdService {
                 adSetId: dto.adSetId,
                 adCreativeId: dto.adCreativeId,
                 adType: dto.adType,
-                placementKey: dto.placementKey,
                 status: adSet?.campaign?.status === 'draft' ? 'draft' : 'pending',
             });
             const savedAd = await this.adRepository.save(ad);

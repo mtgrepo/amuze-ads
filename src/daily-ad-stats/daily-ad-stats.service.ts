@@ -224,7 +224,7 @@ export class DailyAdStatsService {
     }
 
     /**
-     * Distinct users who saw the ads in the range. Group it (by day, ad, placement...) for reach per group;
+     * Distinct users who saw the ads in the range. Group it (by day, ad, ad type...) for reach per group;
      * a period's reach is never the sum of its days, since one person seen on two days counts once.
      */
     private reachQuery(range: DateRange, advertiserIds?: string[], adId?: string): SelectQueryBuilder<AdDailyViewer> {
@@ -361,7 +361,7 @@ export class DailyAdStatsService {
             .addSelect("TO_CHAR(campaign.endDate, 'YYYY-MM-DD')", 'endDate')
             .addSelect('advertiser.name', 'advertiserName')
             .addSelect('agency.name', 'agencyName')
-            .addSelect('ad.placementKey', 'placementKey')
+            .addSelect('ad.adType', 'adType')
             .addSelect('campaign.status', 'status')
             .addSelect('SUM(stats.impressions)', 'totalImpressions')
             .addSelect('SUM(stats.clicks)', 'totalClicks')
@@ -384,7 +384,7 @@ export class DailyAdStatsService {
             .addGroupBy('campaign.id')
             .addGroupBy('advertiser.name')
             .addGroupBy('agency.name')
-            .addGroupBy('ad.placementKey')
+            .addGroupBy('ad.adType')
             .orderBy(order, 'DESC')
             .limit(Math.min(Math.max(limit, 1), MAX_TOP_ADS))
             .getRawMany();
@@ -406,7 +406,7 @@ export class DailyAdStatsService {
             endDate: r.endDate as string,
             advertiserName: r.advertiserName as string,
             agencyName: (r.agencyName ?? null) as string | null,
-            placementKey: r.placementKey as string,
+            adType: r.adType as string,
             status: r.status as string,
             totalImpressions: Number(r.totalImpressions),
             totalReach: reachByAd.get(r.adId) ?? 0,
@@ -463,7 +463,7 @@ export class DailyAdStatsService {
         return { byAge: total(AGE_GROUPS, (r) => ageGroupOf(Number(r.age))), byGender: total(GENDER_GROUPS, (r) => r.gender) };
     }
 
-    async getPlacementBreakdown(fromDate?: string, toDate?: string, advertiserIds?: string[]) {
+    async getAdTypeBreakdown(fromDate?: string, toDate?: string, advertiserIds?: string[]) {
         if (advertiserIds && advertiserIds.length === 0) return [];
         const range = rangeOf(fromDate, toDate);
 
@@ -472,7 +472,7 @@ export class DailyAdStatsService {
             .innerJoin('stats.ad', 'ad')
             .innerJoin('ad.adSet', 'adSet')
             .innerJoin('adSet.campaign', 'campaign')
-            .select('ad.placementKey', 'placementKey')
+            .select('ad.adType', 'adType')
             .addSelect('COALESCE(SUM(stats.impressions), 0)', 'impressions')
             .addSelect('COALESCE(SUM(stats.clicks), 0)', 'clicks')
             .addSelect('COALESCE(SUM(stats.watches), 0)', 'watches')
@@ -485,21 +485,21 @@ export class DailyAdStatsService {
         }
 
         const [results, reachRows] = await Promise.all([
-            qb.groupBy('ad.placementKey')
+            qb.groupBy('ad.adType')
                 .orderBy('SUM(stats.clicks)', 'DESC')
                 .addOrderBy('SUM(stats.watches)', 'DESC')
                 .getRawMany(),
             this.reachQuery(range, advertiserIds)
-                .addSelect('ad.placementKey', 'placementKey')
-                .groupBy('ad.placementKey')
+                .addSelect('ad.adType', 'adType')
+                .groupBy('ad.adType')
                 .getRawMany(),
         ]);
-        const reachByPlacement = new Map(reachRows.map(r => [r.placementKey as string, Number(r.reach)]));
+        const reachByAdType = new Map(reachRows.map(r => [r.adType as string, Number(r.reach)]));
 
         return results.map(r => ({
-            placementKey: r.placementKey as string,
+            adType: r.adType as string,
             impressions: Number(r.impressions),
-            reach: reachByPlacement.get(r.placementKey) ?? 0,
+            reach: reachByAdType.get(r.adType) ?? 0,
             clicks: Number(r.clicks),
             watches: Number(r.watches),
             completions: Number(r.completions),

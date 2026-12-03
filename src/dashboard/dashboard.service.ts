@@ -38,7 +38,7 @@ export class DashboardService {
             .addSelect('advertiser.name', 'advertiserName')
             .addSelect('agency.name', 'agencyName')
             .addSelect('ad.id', 'adId')
-            .addSelect('ad.placementKey', 'placementKey')
+            .addSelect('ad.adType', 'adType')
             .addSelect('ad.totalClicks', 'totalClicks')
             .addSelect('ad.totalWatches', 'totalWatches');
     }
