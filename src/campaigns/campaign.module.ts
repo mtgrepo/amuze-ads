@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AdminNotificationModule } from "src/admin-notifications/admin-notification.module";
 import { AdPackageModule } from "src/ad-packages/ad-package.module";
 import { CampaignObjectiveModule } from "src/campaign-objectives/campaign-objective.module";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -15,6 +16,7 @@ import { PointsModule } from "src/points/points.module";
   imports: [
     TypeOrmModule.forFeature([Campaign, Ad]),
     NotificationModule,
+    AdminNotificationModule,
     AdvertiserModule,
     PointsModule,
     AdPackageModule,

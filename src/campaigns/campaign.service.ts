@@ -16,6 +16,7 @@ import { AdPackageService } from "src/ad-packages/ad-package.service";
 import { applyPackage, assertStartNotPast, dateOnly } from "src/ad-packages/package-pricing";
 import { CampaignObjectiveService, type ObjectiveInput } from "src/campaign-objectives/campaign-objective.service";
 import { ActivityService } from "src/activity/activity.service";
+import { AdminNotificationService } from "src/admin-notifications/admin-notification.service";
 
 // What a budget edit can change; each is recorded in the history as before → after.
 const BUDGET_FIELDS = ['name', 'packageName', 'packageQuantity', 'startDate', 'endDate', 'planCost', 'totalBudget'];
@@ -54,6 +55,7 @@ export class CampaignService {
         @InjectRepository(Ad)
         private adRepository: Repository<Ad>,
         private readonly notificationService: NotificationService,
+        private readonly adminNotifications: AdminNotificationService,
         private readonly minioService: MinioService,
         private readonly advertiserService: AdvertiserService,
         private readonly pointsService: PointsService,
@@ -216,6 +218,9 @@ export class CampaignService {
                 ? `Payment received. Your Ad is now active !`
                 : `Payment received. Your Ad has been submitted for review !`,
         });
+        if (nextStatus === 'pending') {
+            await this.adminNotifications.adSentForReview(paid);
+        }
         return paid;
     }
 
@@ -285,6 +290,7 @@ export class CampaignService {
         if (status === 'rejected' && !rejectReason) {
             throw new BadRequestException('Give a reason for rejecting this ad');
         }
+        let wasPending = false;
         try {
             const campaignData = await this.dataSource.transaction(async (manager) => {
                 const campaign = await manager.findOne(Campaign, { where: { id }, lock: { mode: 'pessimistic_write' } });
@@ -295,6 +301,7 @@ export class CampaignService {
                     throw new BadRequestException(`Only ${expectedStatus} campaigns can be changed to ${status}`);
                 }
                 const previousStatus = campaign.status;
+                wasPending = previousStatus === 'pending';
                 const held = await this.pointsService.netSpentForCampaign(manager, campaign.id);
 
                 // Reviewing, serving or paused ads must be paid in full (e.g. a refunded ad can't go live again).
@@ -338,6 +345,10 @@ export class CampaignService {
                     ? `Your Campaign has been rejected. Reason: ${rejectReason}`
                     : `Your Campaign has been ${status} !`
             })
+            // Reviewed (or sent back): the "waiting for review" alert is done.
+            if (wasPending && status !== 'pending') {
+                await this.adminNotifications.resolve('ad_review', { campaignId: id });
+            }
             return campaignData;
         } catch (error) {
             throw new NotAcceptableException(error.message);

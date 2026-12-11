@@ -10,6 +10,7 @@ import type { CurrentUserPayload } from "src/auth/current-user.decorator";
 import { CampaignExtension, EXTENSION_STATUSES, type ExtensionStatus } from "./entities/campaign-extension.entity";
 import { MAX_RUN_DAYS, addDays, assertQuantity, dateOnly, daysInclusive } from "src/ad-packages/package-pricing";
 import { ActivityService } from "src/activity/activity.service";
+import { AdminNotificationService } from "src/admin-notifications/admin-notification.service";
 
 /** Campaigns that can be extended. Expired ones restart on approval; there's no time limit. */
 const EXTENDABLE_STATUSES = ['active', 'paused', 'expired'];
@@ -41,6 +42,7 @@ export class CampaignExtensionService {
         private readonly advertiserService: AdvertiserService,
         private readonly pointsService: PointsService,
         private readonly notificationService: NotificationService,
+        private readonly adminNotifications: AdminNotificationService,
         private readonly activity: ActivityService,
         @InjectDataSource()
         private readonly dataSource: DataSource,
@@ -146,6 +148,9 @@ export class CampaignExtensionService {
                 ? `${campaign.name} now runs until ${extension.newEndDate}.`
                 : `Your extension of ${campaign.name} to ${extension.newEndDate} is under review.`,
         });
+        if (extension.status === 'pending') {
+            await this.adminNotifications.extensionRequested(campaign, extension);
+        }
         return extension;
     }
 
@@ -204,6 +209,7 @@ export class CampaignExtensionService {
             title: 'Extension approved',
             message: `${campaign.name} now runs until ${extension.newEndDate}.`,
         });
+        await this.adminNotifications.resolve('extension_request', { campaignId: campaign.id });
         return extension;
     }
 
@@ -234,6 +240,7 @@ export class CampaignExtensionService {
             title: 'Extension rejected',
             message: `The extension of ${campaign.name} was rejected and ${extension.amount.toLocaleString()} points were refunded. Reason: ${reason.trim()}`,
         });
+        await this.adminNotifications.resolve('extension_request', { campaignId: campaign.id });
         return extension;
     }
 

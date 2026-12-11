@@ -12,6 +12,7 @@ import { AdvertiserProfile } from "src/advertiser-profile/entities/advertiser-pr
 import { MinioService } from "src/minio/minio.service";
 import { RegisterAdvertiserDTO } from "./dto/register-advertiser.dto";
 import { ActivityService } from "src/activity/activity.service";
+import { AdminNotificationService } from "src/admin-notifications/admin-notification.service";
 
 const DEFAULT_COUNTRY = 'Myanmar';
 const DEFAULT_TIMEZONE = 'Asia/Yangon';
@@ -23,6 +24,7 @@ export class AdvertiserService {
         @InjectRepository(Advertiser)
         private advertiserRepository: Repository<Advertiser>,
         private readonly notificationService: NotificationService,
+        private readonly adminNotifications: AdminNotificationService,
         private readonly minioService: MinioService,
         @InjectDataSource()
         private readonly dataSource: DataSource,
@@ -40,8 +42,9 @@ export class AdvertiserService {
 
         // Upload before the transaction so a failed upload saves nothing; remove it again if the save fails.
         const photo = logo ? await this.minioService.upload(logo, `advertiser-profiles/${dto.business_name}`) : null;
+        let created: { id: string; name: string; email: string | null; type: string };
         try {
-            return await this.dataSource.transaction(async (manager) => {
+            created = await this.dataSource.transaction(async (manager) => {
                 const advertiser = await manager.save(manager.create(Advertiser, {
                     type: dto.type,
                     name: dto.name.trim(),
@@ -77,6 +80,9 @@ export class AdvertiserService {
             }
             throw new BadRequestException(error.message);
         }
+        // After the commit, so a failed sign-up never alerts the admins.
+        await this.adminNotifications.advertiserSignedUp(created);
+        return created;
     }
 
     async createAdvertiser(advertiserData: Partial<Advertiser>): Promise<Advertiser> {
@@ -361,6 +367,9 @@ export class AdvertiserService {
                 title: "Notification about Account Verify Status",
                 message: `Your User Account has been verified !`
             })
+            if (verified) {
+                await this.adminNotifications.resolve('advertiser_signup', { advertiserId: advertiserData.id });
+            }
 
             return advertiserData
         } catch (error) {

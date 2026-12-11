@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AdminNotificationModule } from "src/admin-notifications/admin-notification.module";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { CampaignExtension } from "./entities/campaign-extension.entity";
 import { CampaignExtensionService } from "./campaign-extension.service";
@@ -15,6 +16,7 @@ import { NotificationModule } from "src/notifications/notification.module";
         AdvertiserModule,
         PointsModule,
         NotificationModule,
+        AdminNotificationModule,
     ],
     providers: [CampaignExtensionService],
     controllers: [CampaignExtensionController],
