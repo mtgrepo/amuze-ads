@@ -5,9 +5,8 @@ import { Campaign } from "src/campaigns/entities/campaign.entity";
 import { PointLedger } from "src/points/entities/point-ledger.entity";
 import { CampaignExtension } from "src/campaign-extensions/entities/campaign-extension.entity";
 import { EXTENSION_LEDGER_REFERENCE } from "src/campaign-extensions/campaign-extension.service";
+import { ENDING_SOON_DAYS } from "src/admin-notifications/admin-notification.service";
 
-// Active campaigns ending within this many days show up in "Needs you".
-const ENDING_SOON_DAYS = 3;
 const ATTENTION_LIST_LIMIT = 5;
 
 function localDateString(date: Date): string {

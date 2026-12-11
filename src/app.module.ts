@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { MinioModule } from './minio/minio.module';
 import { TransactionModule } from './transactions/transaction.module';
 import { NotificationModule } from './notifications/notification.module';
+import { AdminNotificationModule } from './admin-notifications/admin-notification.module';
 import { SystemConfigsModule } from './system-configs/system-configs.module';
 import { AdModule } from './ads/ad.module';
 import { DailyAdStatsModule } from './daily-ad-stats/daily-ad-stats.module';
@@ -60,6 +61,7 @@ import { ActivityModule } from './activity/activity.module';
     AuthModule,
     TransactionModule,
     NotificationModule,
+    AdminNotificationModule,
     SystemConfigsModule,
     AdModule,
     DailyAdStatsModule,
