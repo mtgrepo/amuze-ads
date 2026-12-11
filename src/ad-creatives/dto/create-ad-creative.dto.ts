@@ -8,10 +8,6 @@ export class CreateAdCreativeDto {
     advertiserId?: string
 
     @IsNotEmpty()
-    @IsString()
-    name: string
-
-    @IsNotEmpty()
     @IsIn(ASSET_TYPES)
     assetType: string
 

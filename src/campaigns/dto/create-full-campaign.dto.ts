@@ -31,10 +31,6 @@ export class CreateFullCampaignDto {
     objectives?: string
 
     @IsNotEmpty()
-    @IsString()
-    creativeName: string
-
-    @IsNotEmpty()
     @IsIn(ASSET_TYPES)
     assetType: string
 

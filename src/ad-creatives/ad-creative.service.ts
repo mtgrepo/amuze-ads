@@ -22,7 +22,6 @@ export class AdCreativeService {
             // Only the DTO's own fields: relation/id keys in an unwhitelisted body could override the resolved owner.
             const creative = this.adCreativeRepository.create({
                 advertiserId: dto.advertiserId,
-                name: dto.name,
                 assetType: dto.assetType,
                 destinationLink: dto.destinationLink,
                 asset: assetPath,
@@ -56,7 +55,6 @@ export class AdCreativeService {
     async update(id: string, dto: UpdateAdCreativeDto, assetPath?: string): Promise<AdCreative> {
         const creative = await this.findOne(id);
         // The owner never changes on update.
-        if (dto.name !== undefined) creative.name = dto.name;
         if (dto.assetType !== undefined) creative.assetType = dto.assetType;
         if (dto.destinationLink !== undefined) creative.destinationLink = dto.destinationLink;
         if (assetPath) {

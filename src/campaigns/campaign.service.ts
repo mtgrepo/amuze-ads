@@ -38,7 +38,6 @@ export interface CreateFullCampaignInput {
     startDate: string;
     /** Picked objectives only; empty when none. */
     objectives: ObjectiveInput[];
-    creativeName: string;
     assetType: string;
     destinationLink: string;
     ageMin: number;
@@ -415,7 +414,6 @@ export class CampaignService {
             return await this.dataSource.transaction(async (manager) => {
                 const creative = manager.create(AdCreative, {
                     advertiserId: input.advertiserId,
-                    name: input.creativeName,
                     assetType: input.assetType,
                     asset: assetPath,
                     destinationLink: input.destinationLink,

@@ -13,9 +13,6 @@ export class AdCreative {
     @JoinColumn({ name: 'advertiser_id' })
     advertiser: Advertiser;
 
-    @Column({ type: 'varchar', length: 255 })
-    name: string
-
     @Column({ type: 'varchar', length: 20, name: 'asset_type' })
     assetType: string
 

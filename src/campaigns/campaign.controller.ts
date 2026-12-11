@@ -165,7 +165,6 @@ export class CampaignController {
             packageQuantity: Number(dto.packageQuantity),
             startDate: dto.startDate,
             objectives,
-            creativeName: dto.creativeName,
             assetType: dto.assetType,
             destinationLink: dto.destinationLink,
             ageMin: Number(dto.ageMin),
