@@ -1,4 +1,4 @@
-import { Injectable, NotAcceptableException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotAcceptableException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Notification } from "./entities/notification.entity";
 import { Repository } from "typeorm";
@@ -55,15 +55,18 @@ export class NotificationService {
         }
     }
 
-    async markAsRead(notificationId: string): Promise<Notification> {
+    /** `checkOwner` throws if the caller may not touch this advertiser's inbox. */
+    async markAsRead(notificationId: string, checkOwner: (advertiserId: string) => void): Promise<Notification> {
         try {
             const notification = await this.notificationRepository.findOneBy({ id: notificationId });
             if(!notification) {
                 throw new NotAcceptableException("Notification not found");
             }
+            checkOwner(notification.advertiserId);
             notification.read = true;
             return await this.notificationRepository.save(notification);
-        } catch (error) {   
+        } catch (error) {
+            if (error instanceof ForbiddenException) throw error;
             throw new NotAcceptableException(error.message);
         }
     }
