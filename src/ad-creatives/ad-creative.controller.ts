@@ -24,6 +24,7 @@ import { MinioService } from 'src/minio/minio.service';
 import { AdvertiserService } from 'src/advertisers/advertiser.service';
 import { VideoOptimizerService } from 'src/media/video-optimizer.service';
 import { MAX_CREATIVE_UPLOAD } from 'src/media/upload-limits';
+import { assertBannerImage } from 'src/ads/banner-size';
 
 @UseGuards(JwtAuthGuard)
 @Controller('ad-creatives')
@@ -84,6 +85,9 @@ export class AdCreativeController {
     let assetPath: string | undefined;
     if (file) {
       const existing = await this.adCreativeService.findOne(id);
+      if (await this.adCreativeService.isUsedByBanner(id)) {
+        assertBannerImage(file);
+      }
       // Encode first, so a video that can't be processed leaves the current asset in place.
       const upload = await this.videos.prepareUpload(file);
       await this.minioService.delete(existing.asset);

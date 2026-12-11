@@ -12,6 +12,7 @@ import { Ad } from "src/ads/entities/ad.entity";
 import { AdvertiserService } from "src/advertisers/advertiser.service";
 import { PointsService } from "src/points/points.service";
 import { isAllowedFormat } from "src/ads/ad-formats";
+import { assertBannerImage } from "src/ads/banner-size";
 import { AdPackageService } from "src/ad-packages/ad-package.service";
 import { applyPackage, assertStartNotPast, dateOnly } from "src/ad-packages/package-pricing";
 import { CampaignObjectiveService, type ObjectiveInput } from "src/campaign-objectives/campaign-objective.service";
@@ -412,6 +413,9 @@ export class CampaignService {
         // Before the upload: the ad type must take this kind of asset (e.g. reward video is video-only).
         if (!isAllowedFormat(input.adType, input.assetType)) {
             throw new BadRequestException(`${input.adType} ads can't use ${input.assetType}`);
+        }
+        if (input.adType === 'banner') {
+            assertBannerImage(file);
         }
         // Validate and price the package before uploading, so a rejected ad leaves no orphan asset.
         const pkg = await this.packageService.findBuyable(input.packageId);

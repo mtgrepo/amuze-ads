@@ -17,6 +17,11 @@ export class AdCreativeService {
         private readonly adRepository: Repository<Ad>,
     ) {}
 
+    /** Whether any banner ad shows this creative, so a replacement must be a 5:1 banner image too. */
+    async isUsedByBanner(id: string): Promise<boolean> {
+        return this.adRepository.exists({ where: { adCreativeId: id, adType: 'banner' } });
+    }
+
     async create(dto: CreateAdCreativeDto, assetPath: string): Promise<AdCreative> {
         try {
             // Only the DTO's own fields: relation/id keys in an unwhitelisted body could override the resolved owner.
